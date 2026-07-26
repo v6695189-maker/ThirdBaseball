@@ -1,0 +1,1154 @@
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Topps NFT Baseball Platform</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@500;600;700&display=swap');
+
+        /* Базовый сброс и стили страницы */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Rajdhani', -apple-system, sans-serif;
+            background: linear-gradient(180deg, #052e16 0%, #0f172a 50%, #052e16 100%);
+            color: #f3f4f6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding-bottom: 75px;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .pixel-font {
+            font-family: 'Press Start 2P', monospace;
+        }
+
+        /* Верхняя шапка */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background-color: rgba(5, 46, 22, 0.95);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid rgba(21, 128, 61, 0.4);
+            padding: 10px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar-box {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #15803d;
+            border: 2px solid #22c55e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .user-text h1 {
+            font-size: 14px;
+            color: #6ee7b7;
+            font-weight: 700;
+        }
+
+        .user-text p {
+            font-size: 11px;
+            color: #86efac;
+        }
+
+        .currencies {
+            display: flex;
+            gap: 8px;
+        }
+
+        .currency-badge {
+            background-color: rgba(0, 0, 0, 0.6);
+            border-radius: 8px;
+            padding: 4px 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .currency-badge.runs { border: 1px solid rgba(34, 197, 94, 0.5); }
+        .currency-badge.tokens { border: 1px solid rgba(217, 119, 6, 0.5); }
+
+        .currency-val {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .currency-title {
+            font-size: 8px;
+            color: #9ca3af;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .currency-num {
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .currency-num.runs-text { color: #4ade80; }
+        .currency-num.tokens-text { color: #fbbf24; }
+
+        /* Контейнер приложения */
+        main {
+            width: 100%;
+            max-width: 430px;
+            margin: 0 auto;
+            padding: 16px;
+            flex-grow: 1;
+        }
+
+        /* Карточка уровня */
+        .level-card {
+            background-color: rgba(20, 83, 45, 0.6);
+            border: 1px solid rgba(21, 128, 61, 0.5);
+            border-radius: 16px;
+            padding: 14px;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        .level-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            background-color: rgba(0,0,0,0.6);
+            border-radius: 999px;
+            height: 12px;
+            border: 1px solid #166534;
+            padding: 1px;
+        }
+
+        .progress-bar-fill {
+            background: linear-gradient(90deg, #22c55e, #86efac);
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.2s ease;
+        }
+
+        .locks-row {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 10px;
+            font-size: 11px;
+            color: #6b7280;
+        }
+
+        .locks-row .unlocked { color: #4ade80; font-weight: bold; }
+
+        /* Кликер */
+        .clicker-zone {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .tap-area {
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.08s ease;
+        }
+
+        .tap-area:active {
+            transform: scale(0.95);
+        }
+
+        .pixel-art {
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+            width: 200px;
+            height: 250px;
+        }
+
+        /* Вылетающий текст клика */
+        @keyframes float-up {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-70px) scale(1.3); }
+        }
+
+        .tap-pop {
+            position: absolute;
+            animation: float-up 0.8s ease-out forwards;
+            pointer-events: none;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 12px;
+            color: #86efac;
+            text-shadow: 2px 2px 0px #000;
+        }
+
+        /* Промо плашка */
+        .promo-box {
+            background: linear-gradient(90deg, #14532d 0%, #0f172a 100%);
+            border: 1px solid rgba(22, 101, 52, 0.6);
+            border-radius: 16px;
+            padding: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+        }
+
+        .btn-green {
+            background: linear-gradient(90deg, #22c55e, #16a34a);
+            color: #052e16;
+            font-weight: 800;
+            border: none;
+            border-radius: 12px;
+            padding: 8px 14px;
+            cursor: pointer;
+            font-size: 12px;
+            box-shadow: 0 4px 10px rgba(34, 197, 94, 0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .btn-green:active { transform: scale(0.95); }
+
+        /* Нижнее меню */
+        nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 40;
+            background-color: rgba(5, 46, 22, 0.95);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(22, 101, 52, 0.8);
+            padding: 8px 0;
+        }
+
+        .nav-container {
+            max-width: 430px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            color: #9ca3af;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .nav-btn.active {
+            color: #4ade80;
+        }
+
+        /* NFT Сетка */
+        .nft-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .card-nft {
+            background-color: #0f172a;
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+
+        .card-nft:hover { transform: translateY(-3px); }
+
+        /* Рамки редкостей */
+        .frame-bronze { border: 3px solid #cd7f32; }
+        .frame-silver { border: 3px solid #c0c0c0; }
+        .frame-gold { border: 3px solid #ffd700; }
+
+        .glow-rare { box-shadow: 0 0 12px rgba(59, 130, 246, 0.5); }
+        .glow-superrare { box-shadow: 0 0 12px rgba(16, 185, 129, 0.5); }
+        .glow-epic { box-shadow: 0 0 15px rgba(168, 85, 247, 0.6); }
+        .glow-mythical { box-shadow: 0 0 18px rgba(239, 68, 68, 0.7); }
+        .glow-legendary { box-shadow: 0 0 22px rgba(234, 179, 8, 0.8); }
+
+        .badge-rarity {
+            font-size: 8px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 800;
+            color: #fff;
+            text-transform: uppercase;
+        }
+
+        .badge-rare { background-color: #2563eb; }
+        .badge-superrare { background-color: #059669; }
+        .badge-epic { background-color: #7c3aed; }
+        .badge-mythical { background-color: #dc2626; }
+        .badge-legendary { background-color: #d97706; color: #000; }
+
+        /* Модальные окна */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background-color: rgba(0,0,0,0.85);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-box {
+            background-color: #0f172a;
+            border: 1px solid #16a34a;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 360px;
+            padding: 20px;
+            position: relative;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.8);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: none;
+            border: none;
+            color: #9ca3af;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .hidden { display: none !important; }
+
+        .tab-page { display: block; }
+        .tab-page.hidden { display: none; }
+
+        input[type="number"], input[type="text"] {
+            width: 100%;
+            background-color: rgba(0,0,0,0.6);
+            border: 1px solid #374151;
+            border-radius: 10px;
+            padding: 10px;
+            color: #fff;
+            font-size: 12px;
+            outline: none;
+        }
+
+        input:focus { border-color: #22c55e; }
+
+        .shop-item {
+            background-color: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(55, 65, 81, 0.8);
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .key-display-box {
+            background-color: rgba(0,0,0,0.8);
+            border: 1px dashed #22c55e;
+            border-radius: 10px;
+            padding: 10px;
+            text-align: center;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Шапка приложения -->
+    <header>
+        <div class="user-info">
+            <div id="user-avatar-display" class="avatar-box">⚾</div>
+            <div class="user-text">
+                <h1 id="user-name-display">Player</h1>
+                <p>Уровень: <span id="user-level" style="color: #fff; font-weight: bold;">1</span></p>
+            </div>
+        </div>
+
+        <div class="currencies">
+            <div class="currency-badge runs">
+                <span>⚾</span>
+                <div class="currency-val">
+                    <span class="currency-title">Runs</span>
+                    <span id="runs-balance" class="currency-num runs-text pixel-font">0</span>
+                </div>
+            </div>
+            <div class="currency-badge tokens">
+                <span>🪙</span>
+                <div class="currency-val">
+                    <span class="currency-title">Tokens</span>
+                    <span id="tokens-balance" class="currency-num tokens-text pixel-font">0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основной контент -->
+    <main>
+
+        <!-- ВКЛАДКА 1: КЛИКЕР -->
+        <section id="tab-clicker" class="tab-page">
+            <div class="level-card">
+                <div class="level-header">
+                    <span style="color: #86efac; font-weight: bold;">Прогресс Уровня</span>
+                    <span style="color: #4ade80; font-weight: bold;"><span id="level-clicks">0</span> / 5000 Кликов</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div id="level-bar" class="progress-bar-fill" style="width: 0%"></div>
+                </div>
+                <div class="locks-row">
+                    <span class="unlocked">🔓 Уровень 1</span>
+                    <span>🔒 Ур 2 (5k)</span>
+                    <span>🔒 Ур 3 (10k)</span>
+                </div>
+            </div>
+
+            <div class="clicker-zone">
+                <div id="tap-container" class="tap-area">
+                    <canvas id="batter-canvas" width="32" height="42" class="pixel-art"></canvas>
+                </div>
+                <p style="font-size: 11px; color: #86efac; text-transform: uppercase; margin-top: 10px; letter-spacing: 1px;">Тапай по бейсболисту, чтобы фармить Runs!</p>
+            </div>
+
+            <div class="promo-box">
+                <div>
+                    <div style="font-weight: bold; font-size: 14px;">📦 Hobby Box (6 Пакетиков)</div>
+                    <div style="font-size: 11px; color: #86efac;">Содержит 6 уникальных NFT!</div>
+                </div>
+                <button onclick="buyHobbyBox()" class="btn-green">
+                    <span>КУПИТЬ</span>
+                    <span style="font-size: 9px; opacity: 0.9;">⚾ 600 Runs</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ВКЛАДКА 2: КОЛЛЕКЦИЯ NFT -->
+        <section id="tab-nft" class="tab-page hidden">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <div>
+                    <h2 style="font-size: 18px; color: #86efac; font-weight: bold;">Коллекция TOPPS NFT</h2>
+                    <p style="font-size: 11px; color: #9ca3af;">Твои карточки игроков</p>
+                </div>
+                <button onclick="openRedeemModal()" style="background-color: #1e293b; color: #4ade80; border: 1px solid #16a34a; padding: 6px 12px; border-radius: 8px; font-size: 11px; font-weight: bold; cursor: pointer;">
+                    🔑 Ввести Ключ
+                </button>
+            </div>
+
+            <div id="nft-grid" class="nft-grid">
+                <!-- NFT Карточки выводятся динамески -->
+            </div>
+            
+            <div id="empty-nft-state" class="hidden" style="text-align: center; padding: 40px 10px; background-color: rgba(15,23,42,0.5); border-radius: 12px; border: 1px dashed #374151; margin-top: 20px;">
+                <p style="color: #9ca3af; font-size: 13px;">У вас пока нет NFT карточек</p>
+                <p style="color: #6b7280; font-size: 11px; margin-top: 4px;">Открывайте Hobby Box и Кейсы в магазине!</p>
+            </div>
+        </section>
+
+        <!-- ВКЛАДКА 3: МАГАЗИН КЕЙСОВ -->
+        <section id="tab-shop" class="tab-page hidden">
+            <h2 style="font-size: 18px; color: #86efac; font-weight: bold; margin-bottom: 4px;">Магазин Кейсов</h2>
+            <p style="font-size: 11px; color: #9ca3af; margin-bottom: 14px;">Покупайте кейсы за накопившиеся Runs или Tokens!</p>
+
+            <div class="shop-item" style="border-color: #f59e0b; background: linear-gradient(90deg, rgba(120,53,15,0.4), rgba(15,23,42,0.8));">
+                <div>
+                    <div style="color: #fbbf24; font-weight: bold; font-size: 14px;">🏆 Home Case</div>
+                    <div style="font-size: 10px; color: #fde68a;">Только Mythical и Legendary!</div>
+                </div>
+                <button onclick="buyCase('home', 1200, 'tokens')" style="background-color: #f59e0b; color: #000; font-weight: 800; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer;">
+                    1200 🪙
+                </button>
+            </div>
+
+            <div class="shop-item">
+                <div>
+                    <div style="color: #cd7f32; font-weight: bold; font-size: 14px;">🥉 Бронзовый Кейс</div>
+                    <div style="font-size: 10px; color: #9ca3af;">Шанс на Rare & Super Rare</div>
+                </div>
+                <button onclick="buyCase('bronze', 1200, 'runs')" style="background-color: #1e293b; color: #cd7f32; border: 1px solid #cd7f32; font-weight: 800; padding: 8px 12px; border-radius: 8px; cursor: pointer;">
+                    1200 ⚾
+                </button>
+            </div>
+
+            <div class="shop-item">
+                <div>
+                    <div style="color: #c0c0c0; font-weight: bold; font-size: 14px;">🥈 Серебряный Кейс</div>
+                    <div style="font-size: 10px; color: #9ca3af;">Шанс на Epic & Mythical</div>
+                </div>
+                <button onclick="buyCase('silver', 3500, 'runs')" style="background-color: #1e293b; color: #e2e8f0; border: 1px solid #c0c0c0; font-weight: 800; padding: 8px 12px; border-radius: 8px; cursor: pointer;">
+                    3500 ⚾
+                </button>
+            </div>
+
+            <div class="shop-item">
+                <div>
+                    <div style="color: #ffd700; font-weight: bold; font-size: 14px;">🥇 Золотой Кейс</div>
+                    <div style="font-size: 10px; color: #9ca3af;">Шанс на Legendary!</div>
+                </div>
+                <button onclick="buyCase('gold', 8000, 'runs')" style="background-color: #1e293b; color: #ffd700; border: 1px solid #ffd700; font-weight: 800; padding: 8px 12px; border-radius: 8px; cursor: pointer;">
+                    8000 ⚾
+                </button>
+            </div>
+        </section>
+
+        <!-- ВКЛАДКА 4: ОБМЕН И ПЕРЕДАЧА ВАЛЮТЫ -->
+        <section id="tab-exchange" class="tab-page hidden">
+            <h2 style="font-size: 18px; color: #86efac; font-weight: bold; margin-bottom: 12px;">Обмен & Переводы</h2>
+            
+            <!-- Блок обмена Runs на Tokens -->
+            <div style="background-color: #0f172a; border: 1px solid #16a34a; border-radius: 14px; padding: 14px; margin-bottom: 14px;">
+                <h3 style="font-size: 13px; color: #4ade80; font-weight: bold; margin-bottom: 4px;">Обмен Runs ➔ Tokens</h3>
+                <p style="font-size: 11px; color: #9ca3af; margin-bottom: 10px;">Курс: 100 Runs = 1 Token</p>
+
+                <div style="display: flex; gap: 8px;">
+                    <input id="swap-input" type="number" placeholder="Количество Runs">
+                    <button onclick="swapRunsToTokens()" style="background-color: #22c55e; color: #000; border: none; font-weight: bold; padding: 8px 12px; border-radius: 10px; cursor: pointer; white-space: nowrap;">Обменять</button>
+                </div>
+            </div>
+
+            <!-- Блок передачи Токенов другу -->
+            <div style="background-color: #0f172a; border: 1px solid #f59e0b; border-radius: 14px; padding: 14px;">
+                <h3 style="font-size: 13px; color: #fbbf24; font-weight: bold; margin-bottom: 4px;">🎁 Перевод Токенов другу</h3>
+                <p style="font-size: 11px; color: #9ca3af; margin-bottom: 10px;">Создайте секретный ключ и отправьте его другу:</p>
+
+                <div style="display: flex; gap: 8px;">
+                    <input id="token-transfer-amount" type="number" placeholder="Сумма в Токенах">
+                    <button onclick="generateTokenKey()" style="background-color: #f59e0b; color: #000; border: none; font-weight: bold; padding: 8px 12px; border-radius: 10px; cursor: pointer; white-space: nowrap;">Создать Ключ</button>
+                </div>
+
+                <div id="token-key-result" class="key-display-box hidden">
+                    <p style="font-size: 10px; color: #9ca3af;">Ключ на токены сгенерирован! Передайте его другу:</p>
+                    <p id="generated-token-key-text" class="pixel-font" style="font-size: 12px; color: #fbbf24; margin-top: 6px; select-all: true;"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ВКЛАДКА 5: ПРОФИЛЬ "Я" -->
+        <section id="tab-profile" class="tab-page hidden">
+            <div style="background-color: #0f172a; border: 1px solid #16a34a; border-radius: 16px; padding: 20px; text-align: center;">
+                <div id="profile-avatar-large" class="avatar-box" style="width: 70px; height: 70px; font-size: 32px; margin: 0 auto 10px auto;">⚾</div>
+                <h2 id="profile-nickname" style="font-size: 18px; font-weight: bold;">Player_1001</h2>
+                <p style="font-size: 11px; color: #4ade80; margin-bottom: 16px;">Коллекционер NFT</p>
+
+                <div style="display: flex; gap: 8px; margin-top: 10px;">
+                    <button onclick="saveGameState(); showToast('💾 Сохранено!');" style="width: 50%; background-color: #166534; color: #fff; border: none; padding: 8px; border-radius: 10px; font-weight: bold; cursor: pointer;">Сохранить</button>
+                    <button onclick="resetGameState()" style="width: 50%; background-color: #991b1b; color: #fff; border: none; padding: 8px; border-radius: 10px; font-weight: bold; cursor: pointer;">Сбросить</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- МОДАЛЬНОЕ ОКНО: Открытие Паков/Кейсов -->
+    <div id="opening-modal" class="modal-overlay hidden">
+        <div class="modal-box" style="text-align: center;">
+            <h2 id="opening-title" style="color: #86efac; font-size: 16px; margin-bottom: 16px;">Открытие...</h2>
+            
+            <div id="opened-cards-results" style="display: flex; flex-direction: column; gap: 10px; max-height: 250px; overflow-y: auto;">
+                <!-- Карточки будут добавлены здесь -->
+            </div>
+
+            <button id="opening-close-btn" onclick="closeOpeningModal()" class="btn-green" style="width: 100%; margin-top: 16px; padding: 10px;">
+                ЗАБРАТЬ В КОЛЛЕКЦИЮ
+            </button>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: Карточка NFT и Передача -->
+    <div id="card-modal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <button onclick="closeCardModal()" class="close-btn">✕</button>
+            <div id="modal-card-container" style="display: flex; justify-content: center; margin-bottom: 12px;"></div>
+            
+            <div style="font-size: 11px; color: #9ca3af; margin-bottom: 10px;">
+                <p>Номер: <span id="modal-card-number" style="color: #4ade80; font-weight: bold;">#0000</span></p>
+                <p>Команда: <span id="modal-card-team" style="color: #fff; font-weight: bold;">Team</span></p>
+                <p>Редкость: <span id="modal-card-rarity" style="font-weight: bold;">Rare</span></p>
+                <p id="modal-card-ach-row" class="hidden" style="color: #fbbf24; font-weight: bold; margin-top: 2px;">Ачивка: <span id="modal-card-achievement"></span></p>
+            </div>
+
+            <!-- Кнопки действий над NFT -->
+            <button onclick="sellCardFromModal()" style="width: 100%; background-color: #dc2626; color: #fff; font-weight: bold; border: none; padding: 10px; border-radius: 10px; margin-bottom: 8px; cursor: pointer;">
+                Продать карточку за <span id="modal-sell-price">340 Runs</span>
+            </button>
+            
+            <button onclick="generateCardTransferKey()" style="width: 100%; background-color: #16a34a; color: #fff; font-weight: bold; border: none; padding: 10px; border-radius: 10px; cursor: pointer;">
+                🔑 Получить ключ для передачи
+            </button>
+
+            <div id="card-key-box" class="key-display-box hidden">
+                <p style="font-size: 10px; color: #9ca3af;">Ключ карточки (передайте другу):</p>
+                <p id="card-key-text" class="pixel-font" style="font-size: 12px; color: #86efac; margin-top: 4px; select-all: true;"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: Активация ключа/промокода -->
+    <div id="redeem-modal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <button onclick="closeRedeemModal()" class="close-btn">✕</button>
+            <h3 style="color: #86efac; font-size: 15px; font-weight: bold; margin-bottom: 8px;">🔑 Активация Ключа</h3>
+            <p style="font-size: 11px; color: #9ca3af; margin-bottom: 12px;">Вставьте полученный от друга ключ, чтобы забрать NFT или Токены:</p>
+
+            <input id="redeem-input" type="text" placeholder="CARD-XXXX или KEY-XXXX" style="text-transform: uppercase; margin-bottom: 12px;">
+
+            <button onclick="submitRedeemKey()" style="width: 100%; background-color: #22c55e; color: #000; font-weight: bold; border: none; padding: 10px; border-radius: 10px; cursor: pointer;">
+                Активировать
+            </button>
+        </div>
+    </div>
+
+    <!-- Нижняя навигация -->
+    <nav>
+        <div class="nav-container">
+            <button onclick="switchTab('clicker')" class="nav-btn active">
+                <span style="font-size: 16px;">⚾</span>
+                <span>Поле</span>
+            </button>
+            <button onclick="switchTab('nft')" class="nav-btn">
+                <span style="font-size: 16px;">🎴</span>
+                <span>NFT</span>
+            </button>
+            <button onclick="switchTab('shop')" class="nav-btn">
+                <span style="font-size: 16px;">🏪</span>
+                <span>Магазин</span>
+            </button>
+            <button onclick="switchTab('exchange')" class="nav-btn">
+                <span style="font-size: 16px;">💱</span>
+                <span>Валюта</span>
+            </button>
+            <button onclick="switchTab('profile')" class="nav-btn">
+                <span style="font-size: 16px;">👤</span>
+                <span>Я</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ИГРОВАЯ ЛОГИКА И СИСТЕМА ПЕРЕДАЧИ -->
+    <script>
+        let state = {
+            runs: 0,
+            tokens: 0,
+            level: 1,
+            clicksInCurrentLevel: 0,
+            totalClicks: 0,
+            nickname: 'Player_' + Math.floor(1000 + Math.random() * 9000),
+            avatarEmoji: '⚾',
+            cards: [],
+            achievements: [],
+            transferKeys: {} // Хранилище сгенерированных ключей
+        };
+
+        const SAVE_KEY = 'topps_nft_baseball_save_v3';
+
+        function saveGameState() {
+            try {
+                localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+            } catch (e) { console.error(e); }
+        }
+
+        function loadGameState() {
+            try {
+                const saved = localStorage.getItem(SAVE_KEY);
+                if (saved) { state = JSON.parse(saved); }
+            } catch (e) { console.error(e); }
+        }
+
+        function resetGameState() {
+            if (confirm("Сбросить весь прогресс?")) {
+                localStorage.removeItem(SAVE_KEY);
+                location.reload();
+            }
+        }
+
+        const famousPlayers = [
+            { name: "Rene Pinto", team: "Rays", rarity: "Rare", achievement: "Nice catch" },
+            { name: "Roki Sasaki", team: "Dodgers", rarity: "Rare", achievement: "I can't stop." },
+            { name: "Manny Machado", team: "San Diego Padres", rarity: "Super rare", achievement: "Fanko" },
+            { name: "Chandler Simpson", team: "Rays", rarity: "Super rare", achievement: "Faster than sound" },
+            { name: "James Karinchak", team: "Guardians", rarity: "Epic", achievement: "and strike again!" },
+            { name: "Ben Rice", team: "Yankees", rarity: "Mythical", achievement: "The rice guy" },
+            { name: "Diaz", team: "Rays", rarity: "Mythical", achievement: "Underdog." },
+            { name: "J. Caminero", team: "Rays", rarity: "Legendary", achievement: "Lost an earlobe" },
+            { name: "Ohtani", team: "Dodgers", rarity: "Legendary", achievement: "One foot here, the other there" }
+        ];
+
+        const firstNames = ["Jake", "Alex", "Marcus", "Tyler", "Brandon", "Carlos"];
+        const lastNames = ["Miller", "Smith", "Johnson", "Davis", "Rodriguez"];
+        const mlbTeams = ["Yankees", "Dodgers", "Red Sox", "Rays", "Padres", "Guardians"];
+
+        const raritySellPrices = { "Rare": 340, "Super rare": 500, "Epic": 700, "Mythical": 2030, "Legendary": 3400 };
+
+        let activeCardForModal = null;
+
+        window.onload = function() {
+            loadGameState();
+            renderBatterSprite();
+            updateUI();
+            document.getElementById('tap-container').addEventListener('click', handleTap);
+        };
+
+        // Отрисовка Бейсболиста
+        function renderBatterSprite() {
+            const canvas = document.getElementById('batter-canvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const p = 1;
+
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(8*p, 2*p, 16*p, 19*p);
+            ctx.fillRect(7*p, 20*p, 18*p, 20*p);
+
+            ctx.fillStyle = '#1e2638';
+            ctx.fillRect(9*p, 3*p, 14*p, 9*p);
+            ctx.fillRect(8*p, 8*p, 16*p, 7*p);
+
+            ctx.fillStyle = '#0ea5e9';
+            ctx.fillRect(15*p, 5*p, 4*p, 6*p);
+            ctx.fillStyle = '#0284c7';
+            ctx.fillRect(16*p, 6*p, 2*p, 4*p);
+
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillRect(8*p, 11*p, 16*p, 3*p);
+
+            ctx.fillStyle = '#fbcfe8';
+            ctx.fillRect(10*p, 13*p, 12*p, 5*p);
+
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(12*p, 14*p, 1*p, 3*p);
+            ctx.fillRect(18*p, 14*p, 1*p, 3*p);
+
+            ctx.fillStyle = '#fde047';
+            ctx.fillRect(10*p, 17*p, 12*p, 4*p);
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillRect(9*p, 21*p, 14*p, 9*p);
+
+            ctx.fillStyle = '#0284c7';
+            ctx.fillRect(13*p, 23*p, 5*p, 6*p);
+
+            ctx.fillStyle = '#1e1b4b';
+            ctx.fillRect(8*p, 25*p, 3*p, 3*p);
+            ctx.fillRect(21*p, 25*p, 3*p, 3*p);
+
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(11*p, 30*p, 10*p, 8*p);
+
+            ctx.fillStyle = '#d97706';
+            ctx.fillRect(21*p, 30*p, 2*p, 10*p);
+        }
+
+        function handleTap(e) {
+            state.runs += 1;
+            state.totalClicks += 1;
+            state.clicksInCurrentLevel += 1;
+
+            if (state.clicksInCurrentLevel >= 5000) {
+                state.level += 1;
+                state.clicksInCurrentLevel = 0;
+                const bonusCard = generateRandomCard();
+                state.cards.push(bonusCard);
+                showToast(`🎉 Новый Уровень! Вы выбили: ${bonusCard.name}`);
+            }
+
+            createTapPop(e);
+            updateUI();
+            saveGameState();
+        }
+
+        function createTapPop(e) {
+            const container = document.getElementById('tap-container');
+            const rect = container.getBoundingClientRect();
+            
+            const pop = document.createElement('div');
+            pop.className = 'tap-pop';
+            pop.innerText = '+1 Run';
+            
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top - 10;
+            
+            pop.style.left = `${x}px`;
+            pop.style.top = `${y}px`;
+            
+            container.appendChild(pop);
+            setTimeout(() => pop.remove(), 800);
+        }
+
+        function updateUI() {
+            document.getElementById('runs-balance').innerText = state.runs.toLocaleString();
+            document.getElementById('tokens-balance').innerText = state.tokens.toLocaleString();
+            document.getElementById('user-level').innerText = state.level;
+            
+            document.getElementById('level-clicks').innerText = state.clicksInCurrentLevel.toLocaleString();
+            const levelPct = Math.min(100, (state.clicksInCurrentLevel / 5000) * 100);
+            document.getElementById('level-bar').style.width = `${levelPct}%`;
+
+            document.getElementById('user-name-display').innerText = state.nickname;
+            document.getElementById('profile-nickname').innerText = state.nickname;
+
+            renderNFTGrid();
+        }
+
+        function generateRandomCard(forcedRarityPool = null) {
+            let rarity = "Rare";
+            const rand = Math.random() * 100;
+
+            if (forcedRarityPool) {
+                rarity = forcedRarityPool[Math.floor(Math.random() * forcedRarityPool.length)];
+            } else {
+                if (rand < 3) rarity = "Legendary";
+                else if (rand < 10) rarity = "Mythical";
+                else if (rand < 25) rarity = "Epic";
+                else if (rand < 52) rarity = "Super rare";
+                else rarity = "Rare";
+            }
+
+            const matchingFamous = famousPlayers.filter(p => p.rarity === rarity);
+            
+            if (matchingFamous.length > 0 && Math.random() < 0.4) {
+                const base = matchingFamous[Math.floor(Math.random() * matchingFamous.length)];
+                return {
+                    id: 'nft_' + Math.random().toString(36).substr(2, 9),
+                    number: '#' + Math.floor(100000 + Math.random() * 900000),
+                    name: base.name,
+                    team: base.team,
+                    rarity: base.rarity,
+                    achievement: base.achievement
+                };
+            } else {
+                const fname = firstNames[Math.floor(Math.random() * firstNames.length)];
+                const lname = lastNames[Math.floor(Math.random() * lastNames.length)];
+                const team = mlbTeams[Math.floor(Math.random() * mlbTeams.length)];
+
+                return {
+                    id: 'nft_' + Math.random().toString(36).substr(2, 9),
+                    number: '#' + Math.floor(100000 + Math.random() * 900000),
+                    name: `${fname} ${lname}`,
+                    team: team,
+                    rarity: rarity,
+                    achievement: null
+                };
+            }
+        }
+
+        function buyHobbyBox() {
+            if (state.runs < 600) {
+                showToast("❌ Недостаточно Runs!");
+                return;
+            }
+            state.runs -= 600;
+
+            const newCards = [];
+            for (let i = 0; i < 6; i++) {
+                newCards.push(generateRandomCard());
+            }
+
+            openPackAnimation("Hobby Box (6 Паков)", newCards);
+            saveGameState();
+        }
+
+        function buyCase(caseType, price, currency) {
+            if (currency === 'tokens' && state.tokens < price) {
+                showToast("❌ Недостаточно Токенов!");
+                return;
+            } else if (currency === 'runs' && state.runs < price) {
+                showToast("❌ Недостаточно Runs!");
+                return;
+            }
+
+            if (currency === 'tokens') state.tokens -= price;
+            if (currency === 'runs') state.runs -= price;
+
+            let cardPool = null;
+            if (caseType === 'home') cardPool = ["Mythical", "Legendary"];
+            if (caseType === 'bronze') cardPool = ["Rare", "Super rare"];
+            if (caseType === 'silver') cardPool = ["Super rare", "Epic", "Mythical"];
+            if (caseType === 'gold') cardPool = ["Epic", "Mythical", "Legendary"];
+
+            const card = generateRandomCard(cardPool);
+            openPackAnimation(`${caseType.toUpperCase()} CASE`, [card]);
+            saveGameState();
+        }
+
+        function openPackAnimation(title, cardsArray) {
+            document.getElementById('opening-title').innerText = title;
+            const resultsContainer = document.getElementById('opened-cards-results');
+            resultsContainer.innerHTML = '';
+
+            cardsArray.forEach(card => {
+                state.cards.push(card);
+                resultsContainer.appendChild(createCardHTMLElement(card));
+            });
+
+            document.getElementById('opening-modal').classList.remove('hidden');
+            updateUI();
+        }
+
+        function closeOpeningModal() {
+            document.getElementById('opening-modal').classList.add('hidden');
+        }
+
+        function createCardHTMLElement(card) {
+            const cardDiv = document.createElement('div');
+            
+            let frameClass = "frame-bronze";
+            let glowClass = "glow-rare";
+            let badgeClass = "badge-rare";
+
+            if (card.rarity === "Super rare") { frameClass = "frame-bronze"; glowClass = "glow-superrare"; badgeClass = "badge-superrare"; }
+            if (card.rarity === "Epic") { frameClass = "frame-silver"; glowClass = "glow-epic"; badgeClass = "badge-epic"; }
+            if (card.rarity === "Mythical") { frameClass = "frame-silver"; glowClass = "glow-mythical"; badgeClass = "badge-mythical"; }
+            if (card.rarity === "Legendary") { frameClass = "frame-gold"; glowClass = "glow-legendary"; badgeClass = "badge-legendary"; }
+
+            cardDiv.className = `card-nft ${frameClass} ${glowClass}`;
+            cardDiv.onclick = () => openCardModal(card);
+
+            cardDiv.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-size: 9px; color: #9ca3af; font-family: monospace;">${card.number}</span>
+                    <span class="badge-rarity ${badgeClass}">${card.rarity}</span>
+                </div>
+
+                <div style="text-align: center; margin: 12px 0;">
+                    <div style="font-size: 24px;">⚾</div>
+                    <div style="font-weight: bold; font-size: 12px; color: #fff;">${card.name}</div>
+                    <div style="font-size: 10px; color: #4ade80;">${card.team}</div>
+                </div>
+
+                <div style="border-top: 1px solid #1e293b; padding-top: 4px; font-size: 8px; color: #6b7280; font-weight: bold;">
+                    TOPPS NFT
+                </div>
+            `;
+
+            return cardDiv;
+        }
+
+        function renderNFTGrid() {
+            const grid = document.getElementById('nft-grid');
+            const emptyState = document.getElementById('empty-nft-state');
+            grid.innerHTML = '';
+
+            if (state.cards.length === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                state.cards.forEach(card => {
+                    grid.appendChild(createCardHTMLElement(card));
+                });
+            }
+        }
+
+        function openCardModal(card) {
+            activeCardForModal = card;
+            const container = document.getElementById('modal-card-container');
+            container.innerHTML = '';
+            container.appendChild(createCardHTMLElement(card));
+
+            document.getElementById('modal-card-number').innerText = card.number;
+            document.getElementById('modal-card-team').innerText = card.team;
+            document.getElementById('modal-card-rarity').innerText = card.rarity;
+
+            const achRow = document.getElementById('modal-card-ach-row');
+            if (card.achievement) {
+                achRow.classList.remove('hidden');
+                document.getElementById('modal-card-achievement').innerText = `"${card.achievement}"`;
+            } else {
+                achRow.classList.add('hidden');
+            }
+
+            const sellPrice = raritySellPrices[card.rarity] || 340;
+            document.getElementById('modal-sell-price').innerText = `${sellPrice} Runs`;
+            document.getElementById('card-key-box').classList.add('hidden');
+
+            document.getElementById('card-modal').classList.remove('hidden');
+        }
+
+        function closeCardModal() {
+            document.getElementById('card-modal').classList.add('hidden');
+        }
+
+        function sellCardFromModal() {
+            if (!activeCardForModal) return;
+            const price = raritySellPrices[activeCardForModal.rarity] || 340;
+            
+            state.cards = state.cards.filter(c => c.id !== activeCardForModal.id);
+            state.runs += price;
+            
+            showToast(`✅ Продано! +${price} Runs`);
+            closeCardModal();
+            updateUI();
+            saveGameState();
+        }
+
+        // Генерация ключа для передачи NFT карточки
+        function generateCardTransferKey() {
+            if (!activeCardForModal) return;
+            const transferKey = 'CARD-' + Math.random().toString(36).substr(2, 8).toUpperCase();
+            
+            state.transferKeys[transferKey] = {
+                type: 'card',
+                data: activeCardForModal
+            };
+
+            state.cards = state.cards.filter(c => c.id !== activeCardForModal.id);
+
+            document.getElementById('card-key-text').innerText = transferKey;
+            document.getElementById('card-key-box').classList.remove('hidden');
+            
+            showToast("🔑 Ключ создан! Карточка снята до активации ключа");
+            updateUI();
+            saveGameState();
+        }
+
+        // Генерация ключа для передачи Токенов
+        function generateTokenKey() {
+            const amtInput = document.getElementById('token-transfer-amount');
+            const amount = parseInt(amtInput.value);
+
+            if (isNaN(amount) || amount <= 0) {
+                showToast("❌ Введите сумму токенов!");
+                return;
+            }
+
+            if (state.tokens < amount) {
+                showToast("❌ Недостаточно Токенов!");
+                return;
+            }
+
+            state.tokens -= amount;
+            const key = 'KEY-' + Math.random().toString(36).substr(2, 8).toUpperCase();
+            
+            state.transferKeys[key] = {
+                type: 'tokens',
+                amount: amount
+            };
+
+            document.getElementById('generated-token-key-text').innerText = key;
+            document.getElementById('token-key-result').classList.remove('hidden');
+
+            showToast("🔑 Ключ на токены создан!");
+            updateUI();
+            saveGameState();
+        }
+
+        // Окна ввода и активации ключа
+        function openRedeemModal() {
+            document.getElementById('redeem-modal').classList.remove('hidden');
+        }
+
+        function closeRedeemModal() {
+            document.getElementById('redeem-modal').classList.add('hidden');
+        }
+
+        function submitRedeemKey() {
+            const inputKey = document.getElementById('redeem-input').value.trim().toUpperCase();
+            if (!inputKey) return;
+
+            if (state.transferKeys && state.transferKeys[inputKey]) {
+                const item = state.transferKeys[inputKey];
+                
+                if (item.type === 'card') {
+                    state.cards.push(item.data);
+                    showToast(`🎉 Получена NFT: ${item.data.name}!`);
+                } else if (item.type === 'tokens') {
+                    state.tokens += item.amount;
+                    showToast(`🎉 Зачислено +${item.amount} Токенов!`);
+                }
+
+                delete state.transferKeys[inputKey];
+                closeRedeemModal();
+                updateUI();
+                saveGameState();
+            } else {
+                showToast("❌ Неверный или использованный ключ!");
+            }
+        }
+
+        function swapRunsToTokens() {
+            const input = document.getElementById('swap-input');
+            const runsToSwap = parseInt(input.value);
+
+            if (isNaN(runsToSwap) || runsToSwap < 100) {
+                showToast("❌ Мин. сумма: 100 Runs");
+                return;
+            }
+
+            if (state.runs < runsToSwap) {
+                showToast("❌ Недостаточно Runs!");
+                return;
+            }
+
+            const tokensGained = Math.floor(runsToSwap / 100);
+            state.runs -= runsToSwap;
+            state.tokens += tokensGained;
+
+            input.value = '';
+            showToast(`✅ Обменяно на +${tokensGained} Tokens!`);
+            updateUI();
+            saveGameState();
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-page').forEach(page => page.classList.add('hidden'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            event.currentTarget.classList.add('active');
+        }
+
+        function showToast(msg) {
+            const toast = document.createElement('div');
+            toast.style.cssText = 'position: fixed; top: 60px; left: 50%; transform: translateX(-50%); z-index: 100; background-color: #0f172a; border: 1px solid #22c55e; color: #fff; font-size: 11px; font-weight: bold; padding: 8px 16px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.8); pointer-events: none;';
+            toast.innerText = msg;
+            document.body.appendChild(toast);
+
+            setTimeout(() => toast.remove(), 2200);
+        }
+    </script>
+</body>
+</html>
+
+```
